@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ja" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>日常チェック</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <!-- JavaScript -->
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Hiragino Kaku Gothic ProN", "Yu Gothic", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(79, 70, 229, 0.1),
+            transparent 32rem
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(16, 185, 129, 0.06),
+            transparent 28rem
+          ),
+          #f7f7f5;
+      }
+      .dark body {
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(99, 102, 241, 0.14),
+            transparent 32rem
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(16, 185, 129, 0.08),
+            transparent 28rem
+          ),
+          #171c24;
+      }
+      .progress-fill {
+        transition: width 280ms ease;
+      }
+      .item-card {
+        transition:
+          border-color 180ms ease,
+          background-color 180ms ease,
+          transform 180ms ease;
+      }
+      .item-card:active {
+        transform: scale(0.995);
+      }
+    </style>
+  </head>
+  <body class="min-h-full font-sans text-stone-800 dark:text-stone-100">
+    <main
+      class="mx-auto min-h-screen w-full max-w-[450px] px-3 py-4 sm:px-4 sm:py-8"
+    >
+      <section
+        class="overflow-hidden rounded-[28px] border border-stone-200/90 bg-[#fffdfa] shadow-[0_18px_50px_rgba(67,56,40,0.11)] dark:border-stone-700 dark:bg-[#1d222a]"
+      >
+        <header
+          class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-700 to-teal-600 px-5 pb-5 pt-5 text-white"
+        >
+          <div
+            class="absolute -right-10 -top-14 h-32 w-32 rounded-full border-[18px] border-white/10"
+          ></div>
+          <div class="relative flex items-start justify-between">
+            <div>
+              <p class="text-sm font-medium text-indigo-100" id="date"></p>
+              <h1 class="mt-1 text-2xl font-bold tracking-tight">
+                日常チェック
+              </h1>
+            </div>
+            <button
+              id="theme-toggle"
+              type="button"
+              class="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              aria-label="ダークモード切り替え"
+            >
+              <i class="fa-solid fa-moon" id="theme-icon"></i>
+            </button>
+          </div>
+
+          <div
+            class="relative mt-5 rounded-2xl bg-white/15 p-3 backdrop-blur-sm"
+          >
+            <div class="mb-2 flex items-center justify-between text-sm">
+              <span id="progress-label">達成率</span>
+              <span
+                class="rounded-full bg-[#fffdfa] px-2.5 py-1 text-xs font-bold text-indigo-800"
+                id="remaining-badge"
+                >残り 3 件</span
+              >
+            </div>
+            <div
+              class="h-2 overflow-hidden rounded-full bg-white/30"
+              role="progressbar"
+              aria-label="達成状況"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="progress-bar"
+            >
+              <div
+                class="progress-fill h-full rounded-full bg-emerald-400"
+                id="progress-fill"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="p-4 sm:p-5">
+          <div
+            id="complete-banner"
+            class="mb-3 hidden items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+            role="status"
+            aria-live="polite"
+          >
+            <i class="fa-solid fa-circle-check text-xl"></i>
+            <div>
+              <p class="font-bold">すべて完了しました！</p>
+              <p class="text-xs opacity-80">今日の確認が完了しています。</p>
+            </div>
+          </div>
+
+          <div id="check-list" class="space-y-2"></div>
+
+          <form id="add-item-form" class="mt-4" autocomplete="off">
+            <fieldset>
+              <legend
+                class="mb-2 text-xs font-bold text-stone-500 dark:text-stone-400"
+              >
+                アイコンを選択
+              </legend>
+              <div
+                id="icon-options"
+                class="mb-3 grid grid-cols-6 gap-2"
+                aria-label="アイコン候補"
+              ></div>
+            </fieldset>
+            <div class="flex gap-2">
+              <label class="sr-only" for="new-item-name">追加する項目名</label>
+              <input
+                id="new-item-name"
+                type="text"
+                maxlength="40"
+                placeholder="新しい項目を追加"
+                class="min-w-0 flex-1 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 dark:border-stone-700 dark:bg-[#252a33] dark:placeholder:text-stone-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-950"
+              />
+              <button
+                type="submit"
+                class="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-2xl bg-indigo-700 text-white shadow-sm transition hover:bg-indigo-800 focus:outline-none focus:ring-4 focus:ring-indigo-200 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:focus:ring-indigo-950"
+                aria-label="項目を追加"
+              >
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </form>
+          <p
+            id="add-error"
+            class="mt-2 min-h-5 text-sm text-rose-600 dark:text-rose-400"
+            role="alert"
+          ></p>
+
+          <button
+            id="reset"
+            type="button"
+            class="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-stone-50 py-3 font-bold text-stone-600 transition hover:border-stone-300 hover:bg-stone-100 active:scale-[0.99] dark:border-stone-700 dark:bg-[#252a33] dark:text-stone-300 dark:hover:bg-[#303641]"
+          >
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            すべてリセット
+          </button>
+        </div>
+      </section>
+    </main>
+    <!-- 疑問点 -->
+    <script>
+      const defaultItems = [
+        { id: "door-lock", name: "鍵の施錠", icon: "fa-key" },
+        { id: "window-lock", name: "窓の施錠", icon: "fa-table-cells-large" },
+        { id: "room-light-off", name: "部屋の消灯", icon: "fa-lightbulb" },
+      ];
+
+      const customItemsKey = "daily-check-custom-items";
+      const deletedItemsKey = "daily-check-deleted-items";
+      const themeKey = "daily-check-theme";
+      const checkList = document.getElementById("check-list");
+      const statusLabel = document.getElementById("progress-label");
+      const remainingBadge = document.getElementById("remaining-badge");
+      const progressFill = document.getElementById("progress-fill");
+      const progressBar = document.getElementById("progress-bar");
+      const completeBanner = document.getElementById("complete-banner");
+      const today = new Date();
+      const dateKey = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      let items = [];
+      let checkboxes = [];
+      let selectedIcon = "fa-circle-check";
+      const iconCandidates = [
+        "fa-circle-check",
+        "fa-droplet",
+        "fa-utensils",
+        "fa-shirt",
+        "fa-paw",
+        "fa-bottle-droplet",
+      ];
+
+      document.getElementById("date").textContent =
+        `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+
+      function getJson(key, fallback) {
+        try {
+          return JSON.parse(
+            localStorage.getItem(key) || JSON.stringify(fallback),
+          );
+        } catch {
+          return fallback;
+        }
+      }
+
+      function loadItems() {
+        const customItems = getJson(customItemsKey, []);
+        const deletedItems = getJson(deletedItemsKey, []);
+        const deletedIds = new Set(
+          Array.isArray(deletedItems) ? deletedItems : [],
+        );
+        const validCustomItems = Array.isArray(customItems)
+          ? customItems.filter(
+              (item) =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.name === "string",
+            )
+          : [];
+
+        items = [
+          ...defaultItems.filter((item) => !deletedIds.has(item.id)),
+          ...validCustomItems.filter((item) => !deletedIds.has(item.id)),
+        ];
+      }
+
+      function getSavedChecks() {
+        return getJson(`daily-check-${dateKey}`, {});
+      }
+
+      function formatCheckedAt(isoString) {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return "";
+        const time =
+          `${String(date.getHours()).padStart(2, "0")}:` +
+          `${String(date.getMinutes()).padStart(2, "0")}`;
+        const sameDay =
+          date.getFullYear() === today.getFullYear() &&
+          date.getMonth() === today.getMonth() &&
+          date.getDate() === today.getDate();
+
+        return sameDay
+          ? `今日 ${time}`
+          : `${date.getMonth() + 1}/${date.getDate()} ${time}`;
+      }
+
+      function renderItems() {
+        checkList.replaceChildren();
+
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row flex items-stretch gap-2";
+
+          const label = document.createElement("label");
+          label.className =
+            "item-card flex min-h-[68px] flex-1 cursor-pointer items-center gap-3 rounded-2xl border border-stone-200 bg-[#fffdfa] px-3.5 py-3 dark:border-stone-700 dark:bg-[#252a33]";
+
+          const iconWrap = document.createElement("span");
+          iconWrap.className =
+            "grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300";
+
+          const icon = document.createElement("i");
+          icon.className = `fa-solid ${item.icon || "fa-circle-check"} text-lg`;
+          iconWrap.append(icon);
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.id = item.id;
+          checkbox.className = "peer sr-only";
+
+          const text = document.createElement("span");
+          text.className = "min-w-0 flex-1";
+
+          const name = document.createElement("span");
+          name.className = "block text-[15px] font-bold";
+          name.textContent = item.name;
+
+          const checkedAt = document.createElement("span");
+          checkedAt.className =
+            "mt-1 hidden text-xs font-medium text-emerald-600 dark:text-emerald-400";
+          checkedAt.id = `${item.id}-time`;
+
+          text.append(name, checkedAt);
+
+          const checkMark = document.createElement("span");
+          checkMark.className =
+            "grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-stone-300 text-transparent peer-checked:border-emerald-500 peer-checked:bg-emerald-500 peer-checked:text-white dark:border-stone-600";
+          checkMark.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+
+          label.append(iconWrap, checkbox, text, checkMark);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className =
+            "delete-item grid w-11 shrink-0 place-items-center self-center rounded-xl text-stone-400 transition hover:bg-rose-50 hover:text-rose-600 dark:text-stone-500 dark:hover:bg-rose-950";
+          deleteButton.setAttribute("aria-label", `${item.name}を削除`);
+          deleteButton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+          deleteButton.addEventListener("click", () => deleteItem(item.id));
+
+          row.append(label, deleteButton);
+          checkList.append(row);
+          checkbox.addEventListener("change", saveAndUpdate);
+        });
+
+        checkboxes = Array.from(
+          checkList.querySelectorAll('input[type="checkbox"]'),
+        );
+      }
+
+      function loadChecks() {
+        const saved = getSavedChecks();
+        checkboxes.forEach((checkbox) => {
+          const record = saved[checkbox.id];
+          checkbox.checked =
+            typeof record === "object"
+              ? Boolean(record.checked)
+              : Boolean(record);
+          updateCheckedAt(checkbox);
+          updateCheckedStyle(checkbox);
+        });
+        updateProgress();
+      }
+
+      function updateCheckedStyle(checkbox) {
+        const label = checkbox.closest("label");
+        const name = label.querySelector(".block");
+        if (checkbox.checked) {
+          label.classList.add(
+            "border-emerald-300",
+            "bg-emerald-50/70",
+            "dark:border-emerald-800",
+            "dark:bg-emerald-950/30",
+          );
+          label.classList.remove(
+            "border-stone-200",
+            "bg-[#fffdfa]",
+            "dark:border-stone-700",
+            "dark:bg-[#252a33]",
+          );
+          name.classList.add(
+            "line-through",
+            "text-stone-500",
+            "dark:text-stone-400",
+          );
+        } else {
+          label.classList.remove(
+            "border-emerald-300",
+            "bg-emerald-50/70",
+            "dark:border-emerald-800",
+            "dark:bg-emerald-950/30",
+          );
+          label.classList.add(
+            "border-stone-200",
+            "bg-[#fffdfa]",
+            "dark:border-stone-700",
+            "dark:bg-[#252a33]",
+          );
+          name.classList.remove(
+            "line-through",
+            "text-stone-500",
+            "dark:text-stone-400",
+          );
+        }
+      }
+
+      function saveAndUpdate() {
+        const saved = getSavedChecks();
+        const nextSaved = {};
+
+        checkboxes.forEach((checkbox) => {
+          const existing = saved[checkbox.id];
+          const existingTime =
+            typeof existing === "object" ? existing.checkedAt : null;
+          if (checkbox.checked) {
+            nextSaved[checkbox.id] = {
+              checked: true,
+              checkedAt: existingTime || new Date().toISOString(),
+            };
+          } else {
+            nextSaved[checkbox.id] = { checked: false, checkedAt: null };
+          }
+        });
+
+        localStorage.setItem(
+          `daily-check-${dateKey}`,
+          JSON.stringify(nextSaved),
+        );
+        checkboxes.forEach((checkbox) => {
+          updateCheckedAt(checkbox);
+          updateCheckedStyle(checkbox);
+        });
+        updateProgress();
+      }
+
+      function updateCheckedAt(checkbox) {
+        const timeElement = document.getElementById(`${checkbox.id}-time`);
+        if (!checkbox.checked) {
+          timeElement.textContent = "";
+          timeElement.classList.add("hidden");
+          return;
+        }
+
+        const record = getSavedChecks()[checkbox.id];
+        const checkedAt = typeof record === "object" ? record.checkedAt : null;
+        timeElement.textContent = checkedAt
+          ? `完了 ${formatCheckedAt(checkedAt).replace(/^今日 /, "")}`
+          : "";
+        timeElement.classList.remove("hidden");
+      }
+
+      function updateProgress() {
+        const total = checkboxes.length;
+        const completed = checkboxes.filter(
+          (checkbox) => checkbox.checked,
+        ).length;
+        const remaining = total - completed;
+        const percentage =
+          total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        progressFill.style.width = `${percentage}%`;
+        progressBar.setAttribute("aria-valuenow", String(percentage));
+        statusLabel.textContent = `${percentage}% 達成`;
+        remainingBadge.textContent =
+          remaining === 0 ? "すべて完了" : `残り ${remaining} 件`;
+        completeBanner.classList.toggle(
+          "hidden",
+          total === 0 || remaining !== 0,
+        );
+        completeBanner.classList.toggle("flex", total > 0 && remaining === 0);
+      }
+
+      function deleteItem(itemId) {
+        const saved = getSavedChecks();
+        delete saved[itemId];
+        localStorage.setItem(`daily-check-${dateKey}`, JSON.stringify(saved));
+
+        const customItems = getJson(customItemsKey, []).filter(
+          (item) => item.id !== itemId,
+        );
+        localStorage.setItem(customItemsKey, JSON.stringify(customItems));
+
+        const deletedItems = getJson(deletedItemsKey, []);
+        if (Array.isArray(deletedItems) && !deletedItems.includes(itemId)) {
+          deletedItems.push(itemId);
+        } else if (!Array.isArray(deletedItems)) {
+          localStorage.setItem(deletedItemsKey, JSON.stringify([itemId]));
+        }
+        if (Array.isArray(deletedItems)) {
+          localStorage.setItem(deletedItemsKey, JSON.stringify(deletedItems));
+        }
+
+        loadItems();
+        renderItems();
+        loadChecks();
+      }
+
+      function renderIconOptions() {
+        const container = document.getElementById("icon-options");
+        container.replaceChildren();
+
+        iconCandidates.forEach((iconName) => {
+          const button = document.createElement("button");
+          const selected = iconName === selectedIcon;
+          button.type = "button";
+          button.className = selected
+            ? "grid h-10 place-items-center rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition dark:border-indigo-400 dark:bg-indigo-950 dark:text-indigo-300"
+            : "grid h-10 place-items-center rounded-xl border border-stone-200 bg-stone-50 text-stone-500 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-stone-700 dark:bg-[#252a33] dark:text-stone-400";
+          button.setAttribute("aria-label", `${iconName}アイコンを選択`);
+          button.setAttribute("aria-pressed", String(selected));
+          button.innerHTML = `<i class="fa-solid ${iconName}"></i>`;
+          button.addEventListener("click", () => {
+            selectedIcon = iconName;
+            renderIconOptions();
+          });
+          container.append(button);
+        });
+      }
+
+      document
+        .getElementById("add-item-form")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+          const input = document.getElementById("new-item-name");
+          const error = document.getElementById("add-error");
+          const name = input.value.trim();
+
+          if (!name) {
+            error.textContent = "項目名を入力してください。";
+            input.focus();
+            return;
+          }
+          if (items.some((item) => item.name === name)) {
+            error.textContent = "同じ名前の項目があります。";
+            input.focus();
+            return;
+          }
+
+          const customItems = getJson(customItemsKey, []);
+          const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          customItems.push({ id, name, icon: selectedIcon });
+          localStorage.setItem(customItemsKey, JSON.stringify(customItems));
+
+          const deletedItems = getJson(deletedItemsKey, []);
+          if (Array.isArray(deletedItems)) {
+            localStorage.setItem(
+              deletedItemsKey,
+              JSON.stringify(
+                deletedItems.filter((deletedId) => deletedId !== id),
+              ),
+            );
+          }
+
+          error.textContent = "";
+          input.value = "";
+          loadItems();
+          renderItems();
+          loadChecks();
+          input.focus();
+        });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        checkboxes.forEach((checkbox) => {
+          checkbox.checked = false;
+          const timeElement = document.getElementById(`${checkbox.id}-time`);
+          timeElement.textContent = "";
+          timeElement.classList.add("hidden");
+        });
+        const nextSaved = {};
+        checkboxes.forEach((checkbox) => {
+          nextSaved[checkbox.id] = { checked: false, checkedAt: null };
+        });
+        localStorage.setItem(
+          `daily-check-${dateKey}`,
+          JSON.stringify(nextSaved),
+        );
+        checkboxes.forEach(updateCheckedStyle);
+        updateProgress();
+      });
+
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
+
+      function applyTheme(theme) {
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        themeIcon.className =
+          theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        themeToggle.setAttribute(
+          "aria-label",
+          theme === "dark" ? "ライトモード切り替え" : "ダークモード切り替え",
+        );
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const theme = document.documentElement.classList.contains("dark")
+          ? "light"
+          : "dark";
+        localStorage.setItem(themeKey, theme);
+        applyTheme(theme);
+      });
+
+      applyTheme(localStorage.getItem(themeKey) === "dark" ? "dark" : "light");
+      renderIconOptions();
+      loadItems();
+      renderItems();
+      loadChecks();
+    </script>
+  </body>
+</html>
